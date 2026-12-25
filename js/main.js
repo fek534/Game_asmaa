@@ -3041,6 +3041,7 @@ async function bootstrap() {
     },
   };
 }
+console.log("Starting App");
 
 bootstrap().catch((err) => {
   console.error('Fatal bootstrap error:', err);
