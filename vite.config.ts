@@ -41,6 +41,8 @@ export default defineConfig(() => {
     },
     build: {
       rolldownOptions: {
+                input: path.resolve(__dirname, 'index.html'),
+
         external: [/^three(\/|$)/, /^https?:\/\//],
       },
     },
