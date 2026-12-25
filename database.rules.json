@@ -1,0 +1,76 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "meta": {
+      "asmaaOwner": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid && newData.child('codeHash').val() === 'edef5f5ebb16b6ee2de3ed1ae76862a0b58d073c5143fdb3aa1bc9492deb0d02') || (data.exists() && data.child('uid').val() === auth.uid && newData.child('uid').val() === auth.uid))"
+      }
+    },
+
+    "presence": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "!newData.exists() || (newData.hasChildren(['x', 'y', 'z', 'yaw', 'displayName', 'lastSeen']) && newData.child('x').isNumber() && newData.child('y').isNumber() && newData.child('z').isNumber() && newData.child('yaw').isNumber() && newData.child('lastSeen').isNumber() && newData.child('displayName').isString() && newData.child('displayName').val().length >= 1 && newData.child('displayName').val().length <= 32)"
+      }
+    },
+
+    "chat": {
+      "global": {
+        ".read": "auth != null",
+        ".indexOn": ["createdAt"],
+        "$msgId": {
+          ".write": "auth != null && !data.exists() && newData.exists() && newData.child('uid').val() === auth.uid",
+          ".validate": "newData.hasChildren(['uid', 'senderName', 'text', 'kind', 'createdAt']) && newData.child('uid').isString() && newData.child('uid').val() === auth.uid && newData.child('senderName').isString() && newData.child('senderName').val().length >= 1 && newData.child('senderName').val().length <= 32 && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 160 && (newData.child('kind').val() === 'text' || newData.child('kind').val() === 'emoji') && newData.child('createdAt').isNumber()"
+        }
+      },
+      "$year": {
+        ".read": "auth != null",
+        ".indexOn": ["createdAt"],
+        "$msgId": {
+          ".write": "auth != null && !data.exists() && newData.exists() && newData.child('uid').val() === auth.uid",
+          ".validate": "newData.hasChildren(['uid', 'senderName', 'text', 'kind', 'createdAt']) && newData.child('uid').isString() && newData.child('uid').val() === auth.uid && newData.child('senderName').isString() && newData.child('senderName').val().length >= 1 && newData.child('senderName').val().length <= 32 && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 160 && (newData.child('kind').val() === 'text' || newData.child('kind').val() === 'emoji') && newData.child('createdAt').isNumber()"
+        }
+      }
+    },
+
+    "groupDance": {
+      "active": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".validate": "!newData.exists() || (newData.hasChildren(['danceId', 'hostUid', 'zone', 'startedAt']) && newData.child('danceId').isString() && newData.child('hostUid').isString() && newData.child('zone').isString() && newData.child('startedAt').isNumber())"
+      }
+    },
+
+    "voiceSignaling": {
+      "peers": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "!newData.exists() || (newData.hasChildren(['uid', 'active', 'updatedAt']) && newData.child('uid').val() === auth.uid)"
+        }
+      },
+      "signals": {
+        "$targetUid": {
+          ".read": "auth != null && auth.uid === $targetUid",
+          ".write": "auth != null && auth.uid === $targetUid",
+          "$signalId": {
+            ".write": "auth != null && (auth.uid === $targetUid || (!data.exists() && newData.child('from').val() === auth.uid))",
+            ".validate": "!newData.exists() || (newData.hasChildren(['from', 'type', 'payload', 'createdAt']) && newData.child('from').isString() && newData.child('type').isString())"
+          }
+        }
+      }
+    },
+
+    "ludo": {
+      "$matchId": {
+        ".read": "auth != null",
+        ".write": "auth != null",
+        ".validate": "newData.hasChildren(['matchId', 'status', 'turnIdx', 'phase', 'diceValue', 'seats']) && newData.child('matchId').isString() && (newData.child('status').val() === 'playing' || newData.child('status').val() === 'finished') && newData.child('turnIdx').isNumber() && newData.child('turnIdx').val() >= 0 && newData.child('turnIdx').val() <= 3 && (newData.child('phase').val() === 'roll' || newData.child('phase').val() === 'rolling' || newData.child('phase').val() === 'move') && newData.child('diceValue').isNumber() && newData.child('diceValue').val() >= 1 && newData.child('diceValue').val() <= 6 && (!newData.child('lastEventText').exists() || (newData.child('lastEventText').isString() && newData.child('lastEventText').val().length <= 160))"
+      }
+    }
+  }
+}

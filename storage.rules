@@ -1,0 +1,102 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email is string;
+    }
+
+    function userEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function asmaaEmails() {
+      return [
+        'asmaa@asmaa-world.local'
+        // أضف بريد Google الحقيقي لأسماء هنا (أحرف صغيرة):
+        // ,'asmaa.real.email@gmail.com'
+      ];
+    }
+
+    function adminEmails() {
+      return [
+        'hashem@asmaa-world.local'
+        // أضف بريد Google الحقيقي لهاشم هنا (أحرف صغيرة):
+        // ,'hashem.real.email@gmail.com'
+      ];
+    }
+
+    function isAsmaa() {
+      return isSignedIn() && userEmail() in asmaaEmails();
+    }
+
+    function isAdmin() {
+      return isSignedIn() && userEmail() in adminEmails();
+    }
+
+    function isValidYear(year) {
+      return year in ['2027', '2028', '2029', '2030', '2031', '2032', '2033'];
+    }
+
+    function isYearOpenForAsmaa(year) {
+      return (year == '2027' && request.time >= timestamp.date(2027, 1, 25))
+          || (year == '2028' && request.time >= timestamp.date(2028, 1, 25))
+          || (year == '2029' && request.time >= timestamp.date(2029, 1, 25))
+          || (year == '2030' && request.time >= timestamp.date(2030, 1, 25))
+          || (year == '2031' && request.time >= timestamp.date(2031, 1, 25))
+          || (year == '2032' && request.time >= timestamp.date(2032, 1, 25))
+          || (year == '2033' && request.time >= timestamp.date(2033, 1, 25));
+    }
+
+    function isYearArchived(year) {
+      return (year == '2027' && request.time >= timestamp.date(2027, 1, 26))
+          || (year == '2028' && request.time >= timestamp.date(2028, 1, 26))
+          || (year == '2029' && request.time >= timestamp.date(2029, 1, 26))
+          || (year == '2030' && request.time >= timestamp.date(2030, 1, 26))
+          || (year == '2031' && request.time >= timestamp.date(2031, 1, 26))
+          || (year == '2032' && request.time >= timestamp.date(2032, 1, 26))
+          || (year == '2033' && request.time >= timestamp.date(2033, 1, 26));
+    }
+
+    function isAllowedImage() {
+      return request.resource.contentType.matches('image/.*')
+          && request.resource.size > 0
+          && request.resource.size <= 400 * 1024; // حد أقصى 400KB للصور لحماية باقة Spark
+    }
+
+    function isAllowedAudio() {
+      return request.resource.contentType.matches('audio/.*')
+          && request.resource.size > 0
+          && request.resource.size <= 1228800; // حد أقصى 1.2MB للتسجيلات الصوتية
+    }
+
+    // الزائر يرفع فقط داخل مجلد غرفته الشخصية: rooms/{year}/{uid}/{fileName}
+    match /rooms/{year}/{uid}/{fileName} {
+      allow read: if isSignedIn() && isValidYear(year) && (
+        isAdmin()
+        || request.auth.uid == uid
+        || (isAsmaa() && isYearOpenForAsmaa(year))
+        || isYearArchived(year)
+      );
+
+      allow create, update: if isSignedIn()
+        && isValidYear(year)
+        && (request.auth.uid == uid || isAdmin())
+        && (
+          isAdmin()
+          || !isYearOpenForAsmaa(year)
+        )
+        && (
+          isAllowedImage()
+          || isAllowedAudio()
+        );
+
+      allow delete: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+    }
+
+    // منع الوصول لأي مسار آخر
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

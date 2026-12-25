@@ -1,0 +1,183 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function asmaaCodeHash() {
+      return 'edef5f5ebb16b6ee2de3ed1ae76862a0b58d073c5143fdb3aa1bc9492deb0d02';
+    }
+
+    function isAsmaa() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/meta/asmaaOwner)
+        && get(/databases/$(database)/documents/meta/asmaaOwner).data.uid == request.auth.uid;
+    }
+
+    function isValidYearString(year) {
+      return year in ['2027', '2028', '2029', '2030', '2031', '2032', '2033'];
+    }
+
+    function isYearOpenForAsmaa(year) {
+      return (year == '2027' && request.time >= timestamp.date(2027, 1, 25))
+          || (year == '2028' && request.time >= timestamp.date(2028, 1, 25))
+          || (year == '2029' && request.time >= timestamp.date(2029, 1, 25))
+          || (year == '2030' && request.time >= timestamp.date(2030, 1, 25))
+          || (year == '2031' && request.time >= timestamp.date(2031, 1, 25))
+          || (year == '2032' && request.time >= timestamp.date(2032, 1, 25))
+          || (year == '2033' && request.time >= timestamp.date(2033, 1, 25));
+    }
+
+    function isYearArchived(year) {
+      return (year == '2027' && request.time >= timestamp.date(2027, 1, 26))
+          || (year == '2028' && request.time >= timestamp.date(2028, 1, 26))
+          || (year == '2029' && request.time >= timestamp.date(2029, 1, 26))
+          || (year == '2030' && request.time >= timestamp.date(2030, 1, 26))
+          || (year == '2031' && request.time >= timestamp.date(2031, 1, 26))
+          || (year == '2032' && request.time >= timestamp.date(2032, 1, 26))
+          || (year == '2033' && request.time >= timestamp.date(2033, 1, 26));
+    }
+
+    function isRoomEditAllowed(year) {
+      return !isYearOpenForAsmaa(year);
+    }
+
+    function canReadRoom(year, uid) {
+      return isSignedIn() && isValidYearString(year) && (
+        request.auth.uid == uid
+        || (isAsmaa() && isYearOpenForAsmaa(year))
+        || isYearArchived(year)
+      );
+    }
+
+    function canWriteRoom(year, uid) {
+      return isSignedIn() && isValidYearString(year) && (
+        request.auth.uid == uid && isRoomEditAllowed(year)
+      );
+    }
+
+    function isValidUserPayload(uid) {
+      let data = request.resource.data;
+      let expectedRole = isAsmaa() ? 'asmaa' : 'visitor';
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'onboardingDone'])
+        && data.uid == uid
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 28
+        && data.role == expectedRole
+        && data.onboardingDone is bool
+        && (!('characterType' in data) || data.characterType in ['male', 'female', 'elderly_female', 'asmaa'])
+        && (!('outfitStyle' in data) || (data.outfitStyle is string && data.outfitStyle.size() <= 32))
+        && (!('avatarStyle' in data) || (data.avatarStyle is string && data.avatarStyle.size() <= 32))
+        && (!('avatarColor' in data) || (data.avatarColor is string && data.avatarColor.size() <= 16))
+        && (!('avatarPhoto' in data) || (data.avatarPhoto is string && data.avatarPhoto.size() <= 120000));
+    }
+
+    function isValidRoomMetaPayload(year, uid) {
+      let data = request.resource.data;
+      return data.keys().hasAll(['uid', 'year', 'ownerName', 'letter'])
+        && data.uid == uid
+        && data.year == int(year)
+        && data.ownerName is string
+        && data.ownerName.size() >= 1
+        && data.ownerName.size() <= 40
+        && data.letter is string
+        && data.letter.size() <= 500
+        && (!('photoSlots' in data) || (data.photoSlots is list && data.photoSlots.size() == 3))
+        && (!('photoCount' in data) || (data.photoCount is int && data.photoCount >= 0 && data.photoCount <= 3))
+        && (!('hasVoice' in data) || data.hasVoice is bool)
+        && (!('voiceDurationSec' in data) || (data.voiceDurationSec is number && data.voiceDurationSec >= 0 && data.voiceDurationSec <= 40))
+        && (!('voiceChunks' in data) || (data.voiceChunks is int && data.voiceChunks >= 0 && data.voiceChunks <= 6))
+        && (!('avatarColor' in data) || (data.avatarColor is string && data.avatarColor.size() <= 16));
+    }
+
+    // 0. توثيق حساب أسماء المعتمد بكود SHA-256 (يُكتب مرة واحدة فقط من صاحب الحساب)
+    match /meta/asmaaOwner {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.codeHash == asmaaCodeHash();
+      allow update: if isAsmaa()
+        && request.resource.data.uid == request.auth.uid;
+      allow delete: if false;
+    }
+
+    // 1. ملفات المستخدمين والشخصيات ثلاثية الأبعاد
+    match /users/{uid} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn()
+        && request.auth.uid == uid
+        && isValidUserPayload(uid);
+      allow delete: if false;
+    }
+
+    // 2. غرف الزوار السنوية (مسارات زوجية بدون Firebase Storage نهائياً)
+    match /rooms/{year}/items/{uid} {
+      allow read: if canReadRoom(year, uid);
+      allow create, update: if canWriteRoom(year, uid) && isValidRoomMetaPayload(year, uid);
+      allow delete: if false;
+
+      match /photos/{slotId} {
+        allow read: if canReadRoom(year, uid);
+        allow create, update: if canWriteRoom(year, uid)
+          && slotId in ['slot_1', 'slot_2', 'slot_3']
+          && request.resource.data.uid == uid
+          && request.resource.data.year == int(year)
+          && request.resource.data.dataUrl is string
+          && request.resource.data.dataUrl.size() <= 220000;
+        allow delete: if false;
+      }
+
+      match /audio/{audioId} {
+        allow read: if canReadRoom(year, uid);
+        allow create, update: if canWriteRoom(year, uid)
+          && request.resource.data.uid == uid
+          && request.resource.data.year == int(year)
+          && (
+            (audioId == 'voice'
+              && (!('dataUrl' in request.resource.data) || (request.resource.data.dataUrl is string && request.resource.data.dataUrl.size() <= 900000)))
+            || (audioId.matches('^voice_chunk_[0-5]$')
+              && request.resource.data.data is string
+              && request.resource.data.data.size() <= 700000)
+          );
+        allow delete: if false;
+      }
+    }
+
+    // 3. تتبّع الغرف المزارة والشموع المضاءة (حصري لأسماء الموثقة)
+    match /visitedRooms/{docId} {
+      allow read: if isAsmaa();
+      allow create, update: if isAsmaa()
+        && request.resource.data.visitorUid == request.auth.uid
+        && request.resource.data.year is int
+        && request.resource.data.rooms is map;
+      allow delete: if false;
+    }
+
+    // 4. حالة نفخ التورتة والاحتفال (حصري لأسماء الموثقة)
+    match /celebration/{docId} {
+      allow read: if isAsmaa();
+      allow create, update: if isAsmaa()
+        && request.resource.data.visitorUid == request.auth.uid
+        && request.resource.data.year is int
+        && request.resource.data.candlesBlown is bool;
+      allow delete: if false;
+    }
+
+    // 5. مزامنة توقيت السيرفر الاحتياطية
+    match /timeSync/{uid} {
+      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow create, update: if isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['syncedAt'])
+        && request.resource.data.syncedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

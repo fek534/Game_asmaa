@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#f5ecd7" />
+    <title>عالم أسماء — رحلة الـ 19</title>
+    <meta
+      name="description"
+      content="قصر ملكي ثلاثي الأبعاد تفاعلي للاحتفال بعيد ميلاد أسماء الـ 19 يوم 25 يناير 2027، مع بوابات سنوية (19–25) محمية بتوقيت السيرفر ومنطقة ذكريات."
+    />
+    <meta property="og:title" content="عالم أسماء — رحلة الـ 19" />
+    <meta
+      property="og:description"
+      content="قصر ملكي ثلاثي الأبعاد تفاعلي للاحتفال بعيد ميلاد أسماء الـ 19 يوم 25 يناير 2027."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <!-- Full-Viewport Isolated 3D WebGL Stage -->
+    <div id="canvas-container" aria-label="مشهد قصر أسماء ثلاثي الأبعاد"></div>
+
+    <!-- Boot Loader Overlay (Percentage + Stage Label) -->
+    <div id="boot-loader" class="boot-loader" role="status" aria-live="polite" aria-label="جارٍ تحميل القصر">
+      <div class="boot-loader-card">
+        <p class="royal-eyebrow">عالم أسماء · رحلة الـ 19</p>
+        <p id="boot-loader-label" class="boot-loader-label">جارٍ تجهيز المشهد ثلاثي الأبعاد...</p>
+        <div class="boot-loader-track" aria-hidden="true">
+          <div id="boot-loader-bar" class="boot-loader-bar"></div>
+        </div>
+        <div id="boot-loader-pct" class="boot-loader-pct tabular-nums">0%</div>
+      </div>
+    </div>
+
+    <!-- Global WebGL / Runtime Error Boundary -->
+    <section id="webgl-error-boundary" class="screen-overlay modal-backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="error-boundary-title">
+      <div class="modal-card modal-compact">
+        <p class="royal-eyebrow">تنبيه العرض</p>
+        <h2 id="error-boundary-title" class="modal-title">تعذّر تشغيل المشهد ثلاثي الأبعاد</h2>
+        <p id="error-boundary-msg" class="modal-subtitle">
+          يبدو أن متصفحك أو جهازك أوقف تسريع WebGL مؤقتاً. اضغط على إعادة المحاولة أو حدّث الصفحة.
+        </p>
+        <div class="modal-btn-row">
+          <button id="btn-error-retry" type="button" class="btn-royal-primary">إعادة المحاولة</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 1: Royal Golden Palace Login Screen -->
+    <section id="login-screen" class="screen-overlay login-screen" aria-label="تسجيل الدخول إلى القصر">
+      <div class="login-card">
+        <div class="login-crest" aria-hidden="true">
+          <svg viewBox="0 0 120 72" width="72" height="44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 56L10 22L36 38L60 10L84 38L110 22L102 56H18Z" fill="#8c6218" stroke="#5d3f0d" stroke-width="2" stroke-linejoin="round" />
+            <circle cx="10" cy="20" r="4" fill="#8c6218" />
+            <circle cx="60" cy="8" r="4.5" fill="#8c6218" />
+            <circle cx="110" cy="20" r="4" fill="#8c6218" />
+            <rect x="16" y="56" width="88" height="8" rx="2" fill="#5d3f0d" />
+          </svg>
+        </div>
+
+        <p class="royal-eyebrow">٢٥ يناير ٢٠٢٧ · قصر الاحتفال</p>
+        <h1 class="royal-title">عالم أسماء</h1>
+        <p class="royal-subtitle">رحلة الـ 19 — سبعة أبواب من الذكريات والاحتفال</p>
+
+        <hr class="login-divider" aria-hidden="true" />
+
+        <button id="btn-google-signin" type="button" class="btn-royal-primary">
+          <svg class="google-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path fill="#4285F4" d="M21.8 12.23c0-.72-.06-1.41-.19-2.08H12v3.94h5.5a4.7 4.7 0 0 1-2.04 3.09v2.56h3.3c1.93-1.78 3.04-4.4 3.04-7.51z"/>
+            <path fill="#34A853" d="M12 22c2.76 0 5.07-.91 6.76-2.46l-3.3-2.56c-.91.61-2.08.97-3.46.97-2.66 0-4.91-1.8-5.72-4.21H2.87v2.64A10 10 0 0 0 12 22z"/>
+            <path fill="#FBBC05" d="M6.28 13.74A5.97 5.97 0 0 1 5.96 12c0-.61.11-1.2.32-1.74V7.62H2.87A10 10 0 0 0 2 12c0 1.61.39 3.14 1.07 4.38l3.21-2.64z"/>
+            <path fill="#EA4335" d="M12 6.05c1.5 0 2.85.52 3.91 1.53l2.93-2.93C17.06 2.99 14.75 2 12 2a10 10 0 0 0-9.13 5.62l3.41 2.64C7.09 7.85 9.34 6.05 12 6.05z"/>
+          </svg>
+          <span>تسجيل الدخول بحساب Google</span>
+        </button>
+
+        <button id="btn-google-redirect-signin" type="button" class="btn-secondary-gold btn-spaced-top hidden">
+          متابعة الدخول عبر إعادة التوجيه (Redirect)
+        </button>
+
+        <div id="login-error-box" class="login-error-box hidden" role="alert"></div>
+
+        <p id="backend-mode-caption" class="backend-mode-caption"></p>
+      </div>
+    </section>
+
+    <!-- Screen 1.5: Role Selection Modal (Visitor vs Asmaa gated by SHA-256 code) -->
+    <section id="role-select-modal" class="screen-overlay modal-backdrop hidden" aria-modal="true" role="dialog" aria-labelledby="role-select-title">
+      <div class="modal-card modal-compact">
+        <p class="royal-eyebrow">تأكيد الهوية داخل القصر</p>
+        <h2 id="role-select-title" class="modal-title">كيف تودّ الدخول؟</h2>
+        <p id="role-select-user-line" class="modal-subtitle">مرحباً بك في عالم أسماء</p>
+
+        <div class="role-select-grid">
+          <button id="btn-choose-visitor" type="button" class="role-choice-card">
+            <span class="role-choice-icon" aria-hidden="true">🎉</span>
+            <strong>دخول كزائر / صديق</strong>
+            <small>اختر شخصيتك، جهّز غرفتك، وشارك في الاحتفال والرقص واللودو.</small>
+          </button>
+
+          <button id="btn-choose-asmaa" type="button" class="role-choice-card role-choice-asmaa">
+            <span class="role-choice-icon" aria-hidden="true">👑</span>
+            <strong>دخول كـ أسماء (صاحبة العيد)</strong>
+            <small id="asmaa-choice-hint">يتطلب إدخال كود الدخول الخاص بأسماء لمرة واحدة.</small>
+          </button>
+        </div>
+
+        <form id="asmaa-code-panel" class="asmaa-code-panel hidden">
+          <label class="field-label" for="asmaa-code-input">كود دخول أسماء (تاريخ الميلاد)</label>
+          <div class="asmaa-code-row">
+            <input
+              id="asmaa-code-input"
+              type="password"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="16"
+              placeholder="مثال: 25/1/2008"
+            />
+            <button id="btn-verify-asmaa-code" type="submit" class="btn-royal-primary btn-sm-wide">تأكيد</button>
+          </div>
+          <p id="asmaa-code-error" class="login-error-box hidden" role="alert"></p>
+        </form>
+
+        <div class="role-select-footer">
+          <button id="btn-role-logout" type="button" class="btn-text-subtle">تغيير حساب Google</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 2: 3D Character Selection & Live Rotating Preview Modal -->
+    <section id="character-select-modal" class="screen-overlay modal-backdrop hidden" aria-modal="true" role="dialog" aria-labelledby="character-modal-title">
+      <div class="modal-card character-modal-card">
+        <button id="btn-close-character-modal" type="button" class="modal-close-btn hidden" aria-label="إغلاق">✕</button>
+        <div class="character-modal-layout">
+          <div class="character-preview-column">
+            <div id="character-preview-stage" class="character-preview-stage" aria-label="معاينة ثلاثية الأبعاد دوارة للشخصية">
+              <span class="preview-drag-hint">اسحب للدوران ↻</span>
+            </div>
+            <div class="preview-pose-strip" role="group" aria-label="تجربة حركات الشخصية">
+              <button type="button" class="preview-pose-btn active" data-preview-pose="idle">وقوف</button>
+              <button type="button" class="preview-pose-btn" data-preview-pose="walk">مشي</button>
+              <button type="button" class="preview-pose-btn" data-preview-pose="wave">تلويح</button>
+              <button type="button" class="preview-pose-btn" data-preview-pose="dance_shaabi">رقصة</button>
+            </div>
+          </div>
+
+          <form id="onboarding-form" class="onboarding-form character-form-column">
+            <div>
+              <p class="royal-eyebrow" id="character-modal-eyebrow">تجهيز الشخصية الملكية</p>
+              <h2 id="character-modal-title" class="modal-title">اختر شخصيتك داخل القصر</h2>
+            </div>
+
+            <div class="char-name-row">
+              <div id="onboarding-avatar-preview" class="avatar-preview-circle-sm" aria-hidden="true">أ</div>
+              <div class="char-name-inputs">
+                <label class="field-label" for="onboarding-name-input">اسم العرض</label>
+                <input
+                  id="onboarding-name-input"
+                  type="text"
+                  maxlength="24"
+                  required
+                  placeholder="اكتب اسمك كما سيظهر للجميع..."
+                  autocomplete="nickname"
+                />
+              </div>
+              <label for="onboarding-photo-input" class="btn-secondary-gold btn-sm" title="رفع صورة مصغرة للشارة">صورة</label>
+              <input id="onboarding-photo-input" type="file" accept="image/*" class="sr-only" />
+              <button id="btn-clear-avatar-photo" type="button" class="btn-text-subtle hidden">إزالة</button>
+            </div>
+
+            <div id="character-options-container" class="character-options-container"></div>
+
+            <div>
+              <span class="field-label">لون اللبس / الإطلالة</span>
+              <div id="avatar-color-picker" class="color-swatch-grid" role="radiogroup" aria-label="اختر لون الشخصية"></div>
+            </div>
+
+            <div class="onboarding-role-box">
+              <span>الدور:</span>
+              <strong id="onboarding-role-label">—</strong>
+            </div>
+
+            <button id="btn-save-character" type="submit" class="btn-royal-primary">
+              <span>حفظ والدخول إلى القصر</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main In-World HUD (Shown after Login & Onboarding) -->
+    <div id="hud-root" class="hud-root hidden">
+      <!-- Top Slim Royal Header Bar -->
+      <header class="hud-topbar">
+        <div class="hud-zone-group">
+          <button id="btn-zone-badge" type="button" class="zone-badge" title="المنطقة الحالية">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 21h18M5 21V9l7-6 7 6v12M9 21v-6a3 3 0 0 1 6 0v6" />
+            </svg>
+            <span id="hud-zone-name">بهو الأبواب السبعة</span>
+          </button>
+          <div id="hud-time-badge" class="time-badge" title="مصدر التوقيت المحمي">
+            <span id="hud-time-source-label">توقيت السيرفر</span>
+            <span id="hud-clock-text" class="tabular-nums">--:--:--</span>
+          </div>
+          <button id="btn-candles-counter" type="button" class="candles-counter-btn hidden" title="قائمة شموع الأصحاب">
+            <span>الشموع</span>
+            <span id="candles-counter-text" class="tabular-nums">0 / 0</span>
+          </button>
+          <button id="btn-online-toggle" type="button" class="online-toggle-btn is-online" title="عرض المتصلين والانتقال إليهم">
+            <span class="online-dot" aria-hidden="true"></span>
+            <span id="online-status-text" class="tabular-nums">متصل (0)</span>
+          </button>
+        </div>
+
+        <div class="hud-actions-group">
+          <div id="hud-user-chip" class="user-chip">
+            <span id="hud-user-avatar" class="user-avatar-sm" aria-hidden="true">؟</span>
+            <div class="user-chip-meta">
+              <span id="hud-user-name" class="user-chip-name">—</span>
+              <span id="hud-user-role" class="user-chip-role">—</span>
+            </div>
+          </div>
+
+          <button
+            id="btn-edit-character"
+            type="button"
+            class="icon-btn"
+            aria-label="تعديل الشخصية"
+            title="تعديل الشخصية والملابس"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+            </svg>
+          </button>
+
+          <button
+            id="btn-sfx-toggle"
+            type="button"
+            class="icon-btn"
+            aria-label="كتم أو تشغيل المؤثرات الصوتية"
+            aria-pressed="false"
+            title="المؤثرات والإيقاع"
+          >
+            <span aria-hidden="true">♪</span>
+          </button>
+
+          <div class="volume-control-wrap" title="مستوى صوت الموسيقى">
+            <button
+              id="btn-mute-toggle"
+              type="button"
+              class="icon-btn"
+              aria-label="كتم أو تشغيل الموسيقى"
+              aria-pressed="false"
+              title="كتم / تشغيل الموسيقى"
+            >
+              <svg id="icon-sound-on" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+              </svg>
+              <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <line x1="23" y1="9" x2="17" y2="15" />
+                <line x1="17" y1="9" x2="23" y2="15" />
+              </svg>
+            </button>
+            <input
+              id="music-volume-slider"
+              class="music-volume-slider"
+              type="range"
+              min="0"
+              max="100"
+              value="42"
+              aria-label="مستوى صوت موسيقى عيد الميلاد"
+            />
+          </div>
+
+          <button
+            id="btn-logout"
+            type="button"
+            class="icon-btn icon-btn-logout"
+            aria-label="تسجيل الخروج"
+            title="تسجيل الخروج"
+          >
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Online Players Popover with Teleport -->
+      <aside id="online-players-popover" class="online-players-popover hidden" aria-label="قائمة المتصلين الآن">
+        <div class="online-popover-header">
+          <strong>المتصلون الآن</strong>
+          <button id="btn-offline-mode-switch" type="button" class="btn-text-subtle">وضع أوفلاين</button>
+        </div>
+        <div id="online-players-list" class="online-players-list"></div>
+      </aside>
+
+      <!-- Gameplay Controls Layer (Virtual Joystick, Action Bar & Contextual Interact Button) -->
+      <div id="gameplay-controls-layer" class="gameplay-controls-layer">
+        <!-- Quick Avatar Actions -->
+        <div class="avatar-quick-actions" aria-label="حركات الشخصية السريعة">
+          <button id="btn-enter-my-room" type="button" class="action-pill-btn action-pill-gold" title="دخول غرفتي الشخصية">
+            <span id="label-enter-my-room">غرفتي</span>
+          </button>
+          <button id="btn-emote-wheel" type="button" class="action-pill-btn" title="عجلة الحركات والرقصات (B)">
+            <span>حركات ⌄</span>
+          </button>
+          <button id="btn-sprint" type="button" class="action-pill-btn" aria-pressed="false" title="جري (Shift)">
+            <span>جري</span>
+          </button>
+          <button id="btn-crouch" type="button" class="action-pill-btn" aria-pressed="false" title="انحناء (C)">
+            <span>انحناء</span>
+          </button>
+          <button id="btn-prone" type="button" class="action-pill-btn" aria-pressed="false" title="استلقاء (Z)">
+            <span>استلقاء</span>
+          </button>
+          <button id="btn-action-wave" type="button" class="action-pill-btn" title="تلويح (F)">
+            <span>تلويح</span>
+          </button>
+          <button id="btn-action-torch" type="button" class="action-pill-btn" aria-pressed="false" title="الشعلة الذهبية (T)">
+            <span>الشعلة</span>
+          </button>
+          <button id="btn-torch-power" type="button" class="action-pill-btn hidden" title="ضبط شدة توهج الشعلة داخل الممر">
+            <span id="label-torch-power">الشعلة: قوية</span>
+          </button>
+          <button id="btn-nav-hall" type="button" class="action-pill-btn" title="قاعة الاحتفال الملكية">
+            <span id="label-nav-hall">قاعة الاحتفال (مقفل)</span>
+          </button>
+          <button id="btn-nav-ludo" type="button" class="action-pill-btn" title="طاولة اللودو">
+            <span id="label-nav-ludo">اللودو (مقفل)</span>
+          </button>
+          <button id="btn-photo-mode" type="button" class="action-pill-btn" title="وضع اللقطة الجماعية">
+            <span>📸 لقطة</span>
+          </button>
+          <button id="btn-power-mode" type="button" class="action-pill-btn" title="وضع أداء العرض وتوفير الطاقة">
+            <span id="label-power-mode">الأداء: متوازن</span>
+          </button>
+        </div>
+
+        <!-- Join Group / Duo Dance Floating Banners -->
+        <div class="dance-banners-stack">
+          <button id="join-group-dance-banner" type="button" class="dance-join-banner hidden">
+            <span id="join-group-dance-text">انضم للرقصة الجماعية 🎉</span>
+          </button>
+          <button id="join-duo-dance-banner" type="button" class="dance-join-banner is-duo hidden">
+            <span id="join-duo-dance-text">انضم للرقصة 🤝</span>
+          </button>
+        </div>
+
+        <div id="room-checklist-bar" class="room-checklist-bar hidden" aria-label="حالة تجهيز غرفة الزائر">
+          <span id="chk-photos" class="chk-pill tabular-nums">الصور 0/3</span>
+          <span id="chk-voice" class="chk-pill">الفويس: غير جاهز</span>
+          <span id="chk-letter" class="chk-pill">الرسالة: غير جاهزة</span>
+          <span id="chk-lock-badge" class="chk-pill chk-locked hidden">للقراءة فقط</span>
+        </div>
+
+        <!-- Mobile Virtual Joystick (Bottom-Left) -->
+        <div id="joystick-zone" class="joystick-zone" aria-label="عصا التحكم بالحركة">
+          <div class="joystick-base">
+            <div id="joystick-knob" class="joystick-knob"></div>
+          </div>
+        </div>
+
+        <!-- Large Contextual Interaction CTA (Appears automatically near doors or benches) -->
+        <button id="btn-interact" type="button" class="interact-cta hidden" aria-label="زر التفاعل">
+          <span class="interact-key">E</span>
+          <span id="interact-label">تفاعل</span>
+        </button>
+
+        <p class="control-hint-flat">WASD للمشي · Shift جري · C انحناء · Z استلقاء · B عجلة الحركات · V تحدث · E تفاعل</p>
+      </div>
+
+      <!-- Bottom Collapsible Royal Control Dock (Zero Center Occlusion) -->
+      <aside id="bottom-dock-wrap" class="bottom-dock-wrap">
+        <button id="btn-toggle-dock" type="button" class="dock-toggle-tab" aria-expanded="true" aria-controls="bottom-dock">
+          <span id="dock-toggle-label">الأبواب السبعة (19–25) ومنطقة الذكريات</span>
+          <svg id="dock-toggle-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+
+        <div id="bottom-dock" class="bottom-dock">
+
+          <!-- Doors Tabs: 7 Annual Doors vs Memory Wing -->
+          <div class="dock-header-row">
+            <div class="dock-tabs" role="tablist" aria-label="عرض الأبواب أو الذكريات">
+              <button id="tab-doors" type="button" role="tab" aria-selected="true" class="dock-tab active">
+                الأبواب السبعة <span id="tab-doors-count" class="tab-count tabular-nums">7</span>
+              </button>
+              <button id="tab-memories" type="button" role="tab" aria-selected="false" class="dock-tab">
+                منطقة الذكريات <span id="tab-memories-count" class="tab-count tabular-nums">0</span>
+              </button>
+            </div>
+            <p id="dock-server-note" class="dock-server-note"></p>
+          </div>
+
+          <!-- Horizontal Scrollable Cards Grid for 7 Annual Doors -->
+          <div id="doors-grid" class="doors-grid" role="tabpanel" aria-labelledby="tab-doors"></div>
+
+          <!-- Memory Wing Panel (Archived Years starting Jan 26) -->
+          <div id="memory-wing-panel" class="memory-wing-panel hidden" role="tabpanel" aria-labelledby="tab-memories"></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Hidden File Input for Visitor Room Picture Frames -->
+    <input id="room-photo-input" type="file" accept="image/*" class="sr-only" />
+
+    <!-- Modal: Photo Frame Preview & Upload -->
+    <section id="photo-modal" class="screen-overlay modal-backdrop hidden" aria-modal="true" role="dialog" aria-labelledby="photo-modal-title">
+      <div class="modal-card modal-compact">
+        <button type="button" class="modal-close-btn" data-close-modal="photo-modal" aria-label="إغلاق">✕</button>
+        <p class="royal-eyebrow">معرض صور الغرفة</p>
+        <h2 id="photo-modal-title" class="modal-title">صورة رقم 1</h2>
+        <div id="photo-modal-preview" class="photo-modal-preview">
+          <span class="photo-empty-note">لم يتم تعليق صورة بعد</span>
+        </div>
+        <p id="photo-modal-meta" class="modal-meta-hint">تُضغط الصورة تلقائياً (حد أقصى 720px و≤ 120KB) وتُحفظ مجاناً في Firestore.</p>
+        <div class="modal-btn-row">
+          <button id="btn-pick-frame-photo" type="button" class="btn-royal-primary">
+            <span id="btn-pick-frame-label">اختيار وتعلّيق صورة</span>
+          </button>
+          <button type="button" class="btn-secondary-gold" data-close-modal="photo-modal">إغلاق</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Modal: Voice Recorder Studio (Vintage Radio) -->
+    <section id="voice-modal" class="screen-overlay modal-backdrop hidden" aria-modal="true" role="dialog" aria-labelledby="voice-modal-title">
+      <div class="modal-card modal-compact">
+        <button type="button" class="modal-close-btn" data-close-modal="voice-modal" aria-label="إغلاق">✕</button>
+        <p class="royal-eyebrow">الراديو الكلاسيكي • حد أقصى 40 ثانية</p>
+        <h2 id="voice-modal-title" class="modal-title">رسالة صوتية لأسماء</h2>
+
+        <div class="voice-studio-box">
+          <canvas id="voice-waveform-canvas" width="320" height="72" class="voice-waveform"></canvas>
+          <div id="voice-timer" class="voice-timer tabular-nums">00:00 / 00:40</div>
+          <p id="voice-status-text" class="voice-status-text">اضغط «بدء التسجيل» وتحدّث بصوت واضح.</p>
+        </div>
+
+        <audio id="voice-audio-preview" class="voice-audio-player hidden" controls preload="metadata" playsinline webkit-playsinline></audio>
+
+        <button id="btn-voice-play-visit" type="button" class="btn-royal-primary btn-spaced-top hidden">
+          <span id="label-voice-play-visit">تشغيل رسالة الصديق</span>
+        </button>
+
+        <div id="voice-edit-controls" class="voice-controls-grid">
+          <button id="btn-voice-record" type="button" class="btn-royal-primary">بدء التسجيل</button>
+          <button id="btn-voice-stop" type="button" class="btn-secondary-gold hidden">إيقاف التسجيل</button>
+          <button id="btn-voice-save" type="button" class="btn-royal-primary hidden">حفظ الفويس في الغرفة</button>
+          <label for="voice-file-input" class="btn-secondary-gold btn-sm voice-upload-label">
+            رفع ملف صوتي جاهز (≤ 640KB)
+          </label>
+          <input id="voice-file-input" type="file" accept="audio/*" class="sr-only" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Modal: Friends Candles Progress List (Corridor) -->
+    <section id="candles-modal" class="screen-overlay modal-backdrop hidden" aria-modal="true" role="dialog" aria-labelledby="candles-modal-title">
+      <div class="modal-card modal-compact">
+        <button type="button" class="modal-close-btn" data-close-modal="candles-modal" aria-label="إغلاق">✕</button>
+        <p class="royal-eyebrow">تتبّع شموع التورتة</p>
+        <h2 id="candles-modal-title" class="modal-title">شموع الأصحاب</h2>
+        <p id="candles-modal-summary" class="modal-subtitle">أضأتِ 0 من أصل 0 شمعة</p>
+        <div id="candles-list-container" class="candles-list-container"></div>
+        <div class="modal-btn-row">
+          <button type="button" class="btn-secondary-gold" data-close-modal="candles-modal">إغلاق</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Modal: Cake Blow-Out Studio (Real Mic + Fallback Button) -->
+    <section id="blow-modal" class="screen-overlay modal-backdrop hidden" aria-modal="true" role="dialog" aria-labelledby="blow-modal-title">
+      <div class="modal-card modal-compact">
+        <button type="button" class="modal-close-btn" data-close-modal="blow-modal" aria-label="إغلاق">✕</button>
+        <p class="royal-eyebrow">قمة الرحلة · التورتة الملكية</p>
+        <h2 id="blow-modal-title" class="modal-title">تمنّي أمنية وانفخي الشموع</h2>
+        <p id="blow-status-text" class="modal-subtitle">اضغطي «ابدئي النفخ بالمايك» وانفخي برفق باتجاه الميكروفون حتى يمتلئ المؤشر.</p>
+
+        <div class="blow-meter-shell" aria-label="مؤشر قوة النفخ">
+          <div id="blow-meter-fill" class="blow-meter-fill"></div>
+        </div>
+
+        <div class="modal-btn-row">
+          <button id="btn-start-mic-blow" type="button" class="btn-royal-primary">
+            <span>ابدئي النفخ بالمايك</span>
+          </button>
+          <button id="btn-fallback-blow" type="button" class="btn-secondary-gold">
+            إطفاء الشموع بالضغط
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="hashem-message-modal" class="screen-overlay modal-backdrop hidden" aria-modal="true" role="dialog" aria-labelledby="hashem-msg-title">
+      <div class="modal-card hashem-scroll-card">
+        <p id="hashem-msg-eyebrow" class="royal-eyebrow">٢٥ يناير ٢٠٢٧ · رسالة خاصة</p>
+        <h2 id="hashem-msg-title" class="modal-title">إلى أسماء الغالية</h2>
+        <div id="hashem-msg-body" class="hashem-msg-body"></div>
+        <p id="hashem-msg-signature" class="hashem-msg-signature hidden"></p>
+        <div class="hashem-scroll-actions">
+          <button id="btn-hashem-skip" type="button" class="btn-secondary-gold btn-sm">قراءة الكل فوراً</button>
+          <button id="btn-hashem-pause" type="button" class="btn-secondary-gold btn-sm">إيقاف مؤقت</button>
+        </div>
+        <div class="modal-btn-row">
+          <button id="btn-open-surprise-door" type="button" class="btn-royal-primary">
+            <span>فتح باب المفاجأة</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Modal: Letter Writing (Easel) -->
+    <section id="letter-modal" class="screen-overlay modal-backdrop hidden" aria-modal="true" role="dialog" aria-labelledby="letter-modal-title">
+      <div class="modal-card modal-compact">
+        <button type="button" class="modal-close-btn" data-close-modal="letter-modal" aria-label="إغلاق">✕</button>
+        <p class="royal-eyebrow">حامل اللوحة الملكي</p>
+        <h2 id="letter-modal-title" class="modal-title">اكتب رسالتك لأسماء</h2>
+        <textarea
+          id="letter-textarea"
+          class="letter-textarea"
+          rows="6"
+          maxlength="500"
+          placeholder="اكتب معايدتك وكلمتك الجميلة لأسماء في عيد ميلادها الـ 19..."
+        ></textarea>
+        <div class="letter-meta-row">
+          <span id="letter-char-count" class="tabular-nums">0 / 500</span>
+          <span>تُعرض مباشرةً على اللوح داخل الغرفة</span>
+        </div>
+        <div class="modal-btn-row">
+          <button id="btn-letter-save" type="button" class="btn-royal-primary">حفظ الرسالة على اللوح</button>
+          <button type="button" class="btn-secondary-gold" data-close-modal="letter-modal">إغلاق</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Exit Photo Mode Button (Shown only during group photo capture) -->
+    <button id="btn-exit-photo-mode" type="button" class="photo-mode-exit-btn hidden">✕ إنهاء اللقطة</button>
+
+    <!-- PUBG-Style Circular Emote Wheel -->
+    <div id="emote-wheel-overlay" class="emote-wheel-overlay hidden" role="dialog" aria-modal="true" aria-label="عجلة الحركات والرقصات">
+      <div class="emote-wheel-backdrop" data-close-wheel="1"></div>
+      <div class="emote-wheel-container">
+        <div id="emote-wheel-tabs" class="emote-wheel-tabs" role="tablist"></div>
+        <div id="emote-wheel-ring" class="emote-wheel-ring">
+          <button id="btn-close-emote-wheel" type="button" class="emote-wheel-center" aria-label="إغلاق">×</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Persistent Global Chat & WebRTC P2P Voice Dock (Available Everywhere) -->
+    <aside id="hall-chat-widget" class="hall-chat-widget hidden" aria-label="الدردشة العالمية والصوت المباشر">
+      <div class="comms-fab-row">
+        <button id="btn-voice-mode" type="button" class="voice-mini-btn" title="تبديل نطاق الصوت (قريب مكاني / عام)">قريب</button>
+        <button id="btn-voice-speaker" type="button" class="voice-mini-btn" aria-pressed="false" title="كتم / تشغيل سماعة صوت الآخرين">🔊</button>
+        <button id="btn-voice-mic" type="button" class="voice-mic-btn" aria-pressed="true" title="انقر لفتح/كتم المايك أو اضغط مطوّلاً للتحدث (V)">
+          <span id="voice-mic-icon" aria-hidden="true">🎤</span>
+          <span id="voice-mic-label">مكتوم</span>
+        </button>
+        <button id="btn-chat-toggle" type="button" class="chat-fab-btn" title="فتح / إغلاق الدردشة العالمية">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+          <span>دردشة</span>
+          <span id="chat-unread-badge" class="chat-unread-badge hidden tabular-nums">0</span>
+        </button>
+      </div>
+
+      <div id="hall-chat-panel" class="hall-chat-panel hidden">
+        <div class="hall-chat-header">
+          <div>
+            <strong>الدردشة العالمية</strong>
+            <small id="voice-status-caption" class="voice-status-caption">الصوت مكتوم</small>
+          </div>
+          <button id="btn-chat-close" type="button" class="modal-close-btn-inline" aria-label="إغلاق الدردشة">×</button>
+        </div>
+        <div id="hall-chat-messages" class="hall-chat-messages"></div>
+        <div class="quick-emoji-bar" aria-label="إيموجي سريعة">
+          <button type="button" data-quick-emoji="😂">😂</button>
+          <button type="button" data-quick-emoji="❤️">❤️</button>
+          <button type="button" data-quick-emoji="🔥">🔥</button>
+          <button type="button" data-quick-emoji="👑">👑</button>
+          <button type="button" data-quick-emoji="🎉">🎉</button>
+          <button type="button" data-quick-emoji="👏">👏</button>
+          <button type="button" data-quick-emoji="😍">😍</button>
+          <button type="button" data-quick-emoji="🎲">🎲</button>
+        </div>
+        <div class="hall-chat-input-row">
+          <input id="hall-chat-input" type="text" maxlength="160" placeholder="اكتب رسالة للجميع..." />
+          <button id="btn-hall-chat-send" type="button" class="btn-royal-primary btn-sm">إرسال</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Classic Realistic 3D/Hybrid Ludo Overlay (Phase 7) -->
+    <section id="ludo-overlay" class="ludo-overlay hidden" aria-modal="true" role="dialog" aria-label="لعبة اللودو الملكية">
+      <div id="ludo-board-wrap" class="ludo-stage">
+        <header class="ludo-topbar">
+          <div class="ludo-title-group">
+            <strong>اللودو الكلاسيكي</strong>
+            <span id="ludo-status-text" class="ludo-status-pill">جارٍ التجهيز...</span>
+          </div>
+          <div class="ludo-topbar-actions">
+            <label class="ludo-rule-chk" title="إلغاء الدور عند رمي 3 ستات متتالية">
+              <input id="ludo-three-six-toggle" type="checkbox" checked />
+              <span>3 ستات</span>
+            </label>
+            <button id="btn-ludo-claim-seat" type="button" class="btn-secondary-gold btn-sm hidden">الجلوس بدلاً من بوت</button>
+            <button id="btn-ludo-zoom" type="button" class="btn-secondary-gold btn-sm">تكبير اللوحة</button>
+            <button id="btn-ludo-new-game" type="button" class="btn-secondary-gold btn-sm">جيم جديد</button>
+            <button id="btn-ludo-close" type="button" class="btn-royal-primary btn-sm">رجوع للقاعة</button>
+          </div>
+        </header>
+
+        <!-- Arena: Top Corner Pods | 15x15 Classic Board | Bottom Corner Pods -->
+        <div class="ludo-arena">
+          <div class="ludo-side-row ludo-row-top">
+            <div id="ludo-seat-0" class="ludo-corner-pod"></div>
+            <div id="ludo-seat-1" class="ludo-corner-pod"></div>
+          </div>
+
+          <div class="ludo-board-shell">
+            <div id="ludo-board-grid" class="ludo-board-grid"></div>
+            <div id="ludo-pawns-layer" class="ludo-pawns-layer"></div>
+          </div>
+
+          <div class="ludo-side-row ludo-row-bottom">
+            <div id="ludo-seat-3" class="ludo-corner-pod"></div>
+            <div id="ludo-seat-2" class="ludo-corner-pod"></div>
+          </div>
+        </div>
+
+        <!-- Inline Quick Emoji & Short Chat Bar inside Ludo -->
+        <footer class="ludo-chat-bar">
+          <div class="quick-emoji-bar">
+            <button type="button" data-ludo-emoji="😂">😂</button>
+            <button type="button" data-ludo-emoji="❤️">❤️</button>
+            <button type="button" data-ludo-emoji="🔥">🔥</button>
+            <button type="button" data-ludo-emoji="👑">👑</button>
+            <button type="button" data-ludo-emoji="🎉">🎉</button>
+            <button type="button" data-ludo-emoji="😱">😱</button>
+            <button type="button" data-ludo-emoji="👏">👏</button>
+            <button type="button" data-ludo-emoji="🎲">🎲</button>
+          </div>
+          <div class="ludo-chat-input-row">
+            <input id="ludo-chat-input" type="text" maxlength="120" placeholder="أرسل تعليقاً سريعاً فوق بطاقتك..." />
+            <button id="btn-ludo-chat-send" type="button" class="btn-royal-primary btn-sm">إرسال</button>
+          </div>
+        </footer>
+      </div>
+
+      <!-- Victory Podium Modal -->
+      <div id="ludo-victory-modal" class="ludo-victory-backdrop hidden">
+        <div class="ludo-victory-card">
+          <p class="royal-eyebrow">تتويج الأبطال</p>
+          <h2 class="modal-title">انتهت الجولة</h2>
+          <div id="ludo-victory-list" class="ludo-victory-list"></div>
+          <div class="modal-btn-row">
+            <button id="btn-ludo-victory-replay" type="button" class="btn-royal-primary">جولة جديدة</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Global Toast Notification Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Entry Point Module -->
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

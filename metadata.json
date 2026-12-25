@@ -1,0 +1,6 @@
+{
+  "name": "عالم أسماء — رحلة الـ 19",
+  "description": "قصر ملكي ثلاثي الأبعاد تفاعلي للاحتفال بعيد ميلاد أسماء الـ 19 يوم 25 يناير 2027، مع بوابات سنوية (19–25) محمية بتوقيت السيرفر ومنطقة ذكريات.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
